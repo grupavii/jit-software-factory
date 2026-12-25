@@ -51,4 +51,6 @@ jobs:
 
       - name: Verify Kotlin Spring Boot 4 primitives, boundaries, and live runtime safeguards
         working-directory: examples/spring-boot-payments-service
-        run: ./gradlew test --no-daemon
+        run: |
+          chmod +x ./gradlew
+          ./gradlew test --no-daemon
