@@ -1,0 +1,38 @@
+# Pin actions to full 40-char commit SHAs in production repositories.
+name: jit-pull-gate
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, labeled, unlabeled]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  pull-flow-check:
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      PR_NUM: ${{ github.event.pull_request.number }}
+      BASE_REF: ${{ github.base_ref }}
+      IS_HOTFIX: ${{ contains(github.event.pull_request.labels.*.name, 'hotfix') }}
+      WIP_LIMIT: "6"           # Default: 2x active reviewers (3 reviewers -> 6 open PR slots)
+      MAX_LOGIC_LINES: "350"   # Heijunka batch-size ceiling
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Evaluate slot-based WIP cap, Heijunka batch cap, and Green/Red lane
+        id: gate
+        run: |
+          set -euo pipefail
+          OPEN_PRS_JSON=$(gh pr list --state open --base "${BASE_REF}" --limit 100 --json number,isDraft,createdAt)
+          export OPEN_PRS_JSON
+          node scripts/pull-gate-check.mjs --base "origin/${BASE_REF}" --pr "${PR_NUM}" --apply-github-labels

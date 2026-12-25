@@ -1,0 +1,6 @@
+{
+  "outboundTimeoutMs": 2500,
+  "maxRetries": 2,
+  "idempotencyTtlSeconds": 86400,
+  "piiMaskingEnabled": true
+}

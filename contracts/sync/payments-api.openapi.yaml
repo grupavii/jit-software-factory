@@ -1,0 +1,122 @@
+openapi: 3.1.0
+info:
+  title: Durable Payments Primitives API
+  version: 1.0.0
+  description: >
+    Durable synchronous write and masked read primitives.
+    Just-in-Time operational surfaces call these endpoints instead of
+    touching raw ledger tables directly.
+paths:
+  /v1/ledger/entries:
+    post:
+      operationId: postLedgerEntry
+      summary: Post an idempotent settlement ledger entry
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            minLength: 8
+            maxLength: 128
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PostLedgerEntryRequest"
+      responses:
+        "201":
+          description: Ledger entry recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LedgerEntryResponse"
+        "200":
+          description: Idempotent replay of an existing ledger entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LedgerEntryResponse"
+        "409":
+          description: Idempotency key reused with conflicting payload
+  /v1/ledger/settlements-masked:
+    get:
+      operationId: listMaskedSettlements
+      summary: Read-only masked settlement view for JIT operational tools
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [POSTED, HELD_FOR_REVIEW, REVERSED]
+      responses:
+        "200":
+          description: Masked settlement rows (no raw PII)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MaskedSettlementView"
+components:
+  schemas:
+    Money:
+      type: object
+      required: [minorUnits, currency]
+      properties:
+        minorUnits:
+          type: integer
+          format: int64
+          description: Monetary amount in smallest currency unit (e.g. cents)
+        currency:
+          type: string
+          pattern: "^[A-Z]{3}$"
+    PostLedgerEntryRequest:
+      type: object
+      required: [accountId, amount, reasonCode]
+      properties:
+        accountId:
+          type: string
+          minLength: 3
+        amount:
+          $ref: "#/components/schemas/Money"
+        reasonCode:
+          type: string
+          enum: [SETTLEMENT, FEE_ADJUSTMENT, EXCEPTION_RELEASE]
+    LedgerEntryResponse:
+      type: object
+      required: [entryId, idempotencyKey, accountId, amount, status, recordedAt]
+      properties:
+        entryId:
+          type: string
+        idempotencyKey:
+          type: string
+        accountId:
+          type: string
+        amount:
+          $ref: "#/components/schemas/Money"
+        status:
+          type: string
+          enum: [POSTED, HELD_FOR_REVIEW, REVERSED]
+        recordedAt:
+          type: string
+          format: date-time
+    MaskedSettlementView:
+      type: object
+      required: [entryId, accountMasked, amount, status, recordedAt]
+      properties:
+        entryId:
+          type: string
+        accountMasked:
+          type: string
+          description: Last 4 characters only, e.g. ****4821
+        amount:
+          $ref: "#/components/schemas/Money"
+        status:
+          type: string
+          enum: [POSTED, HELD_FOR_REVIEW, REVERSED]
+        recordedAt:
+          type: string
+          format: date-time

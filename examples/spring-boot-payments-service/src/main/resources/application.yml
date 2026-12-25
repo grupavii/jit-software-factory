@@ -1,0 +1,21 @@
+spring:
+  application:
+    name: spring-boot-payments-service
+  threads:
+    virtual:
+      enabled: true
+  task:
+    execution:
+      simple:
+        concurrency-limit: 32
+
+# Note: Under spring.threads.virtual.enabled=true, Spring Boot 4 swaps
+# ThreadPoolTaskExecutor for SimpleAsyncTaskExecutor and ignores
+# spring.task.execution.pool.* (leaving pool.max-size orphaned).
+# Always cap concurrency via spring.task.execution.simple.concurrency-limit.
+
+payments:
+  safeguards:
+    outbound-timeout-ms: 2500
+    max-retries: 2
+    pii-masking-enabled: true

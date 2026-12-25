@@ -1,0 +1,11 @@
+node_modules/
+dist/
+coverage/
+.gradle/
+build/
+.idea/
+*.iml
+.DS_Store
+.env
+.env.local
+tmp/

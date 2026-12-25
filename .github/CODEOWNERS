@@ -1,0 +1,22 @@
+# Replace @your-org/* teams after creating your repository from this template.
+# Every path below is an Irreversible Boundary (Red Lane) and requires named owner sign-off.
+
+# Factory guardrails & CI (prevent agents from weakening checks to force a green build)
+/.github/                           @your-org/platform-owners
+/.agents/                           @your-org/platform-owners
+/AGENTS.md                          @your-org/platform-owners
+/scripts/andon/                     @your-org/platform-owners
+/scripts/pull-gate*                 @your-org/platform-owners
+/docs/BOUNDARY-MAP.md               @your-org/architecture-owners
+
+# Durable data & external API/event contracts
+/db/migration/                      @your-org/data-owners
+/contracts/                         @your-org/domain-owners
+
+# Security, infrastructure & build definitions
+/security/                          @your-org/security-owners
+/terraform/                         @your-org/platform-owners
+**/build.gradle.kts                 @your-org/platform-owners
+**/settings.gradle.kts              @your-org/platform-owners
+**/pom.xml                          @your-org/platform-owners
+/package.json                       @your-org/platform-owners

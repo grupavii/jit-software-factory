@@ -1,0 +1,14 @@
+# Declarative label definitions for the Just-in-Time Pull Gate.
+# Apply with: npm run labels:setup
+
+- name: "lane:green"
+  color: "0E8A16"
+  description: "Reversible change inside Golden Path with green Andon Cord"
+
+- name: "lane:red-owner-required"
+  color: "B60205"
+  description: "Touches an irreversible boundary; requires named CODEOWNERS sign-off and comprehension check"
+
+- name: "hotfix"
+  color: "D93F0B"
+  description: "Audited emergency production fix bypassing WIP queue and batch caps"

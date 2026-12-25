@@ -1,0 +1,24 @@
+{
+  "name": "jit-software-factory",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Stack-agnostic Just-in-Time Software Factory template with Pull WIP gates, deterministic Andon Cord checks, JIT agent skills, flow metrics, and TypeScript + Kotlin Spring Boot 4 Golden Path examples.",
+  "engines": {
+    "node": ">=22.6.0"
+  },
+  "scripts": {
+    "andon": "node scripts/andon/run-all.mjs",
+    "andon:migrations": "node scripts/andon/check-migrations.mjs",
+    "andon:contracts": "node scripts/andon/check-contracts.mjs",
+    "andon:boundaries": "node scripts/andon/check-boundaries.mjs",
+    "andon:config": "node scripts/andon/check-config-guards.mjs",
+    "drill": "node scripts/fault-drill.mjs",
+    "pull-gate": "node scripts/pull-gate-check.mjs",
+    "metrics": "node scripts/flow-metrics.mjs",
+    "labels:setup": "node scripts/setup-labels.mjs",
+    "test:factory": "node --test scripts/tests/pull-gate.test.mjs scripts/tests/andon.test.mjs",
+    "test:ts": "node --test examples/ts-payments-service/src/tests/primitives.test.ts examples/ts-payments-service/src/tests/jit-workbench.test.ts examples/ts-payments-service/src/tests/runtime-safeguards.test.ts",
+    "test": "npm run test:factory && npm run test:ts && npm run andon"
+  }
+}

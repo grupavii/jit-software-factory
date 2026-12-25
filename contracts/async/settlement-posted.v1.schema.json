@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://grupavii.eu/schemas/settlement-posted.v1.schema.json",
+  "title": "SettlementPostedV1",
+  "description": "Durable async event emitted after an idempotent ledger entry commits.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "eventId",
+    "eventVersion",
+    "occurredAt",
+    "entryId",
+    "accountMasked",
+    "amount",
+    "status"
+  ],
+  "properties": {
+    "eventId": {
+      "type": "string",
+      "minLength": 8
+    },
+    "eventVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "occurredAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "entryId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "accountMasked": {
+      "type": "string",
+      "pattern": "^\\*{4}[A-Za-z0-9]{4}$"
+    },
+    "amount": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["minorUnits", "currency"],
+      "properties": {
+        "minorUnits": {
+          "type": "integer"
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        }
+      }
+    },
+    "status": {
+      "type": "string",
+      "enum": ["POSTED", "HELD_FOR_REVIEW", "REVERSED"]
+    },
+    "correlationId": {
+      "type": "string"
+    }
+  }
+}
